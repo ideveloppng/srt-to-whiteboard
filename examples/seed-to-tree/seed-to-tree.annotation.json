@@ -1,0 +1,171 @@
+{
+  "sceneId": "scene-01",
+  "canvas": {
+    "width": 1672,
+    "height": 941
+  },
+  "storyBasis": "In spring a seed falls into the soil, sprouts after the rain, grows in the sunshine, and becomes a small tree full of red flowers.",
+  "sceneDurationMs": 26500,
+  "elements": [
+    {
+      "id": "ground-seed",
+      "label": "Ground and seed",
+      "sequence": 1,
+      "narrativeRole": "Setting: the seed falls into the soil",
+      "subtitle": "In spring, a tiny seed fell into the soil.",
+      "type": "structure",
+      "region": {
+        "x": 60,
+        "y": 755,
+        "width": 1552,
+        "height": 145
+      },
+      "reveal": {
+        "direction": "left_to_right",
+        "startMs": 500,
+        "durationMs": 4000,
+        "maskPaddingPx": 12,
+        "protectedRegions": []
+      },
+      "handPath": {
+        "start": [
+          80,
+          800
+        ],
+        "end": [
+          1590,
+          820
+        ],
+        "easing": "easeInOut"
+      }
+    },
+    {
+      "id": "cloud-rain",
+      "label": "Cloud and rain",
+      "sequence": 2,
+      "narrativeRole": "Condition: rain soaks the earth",
+      "subtitle": "Gentle rain fell and soaked the earth.",
+      "type": "object",
+      "region": {
+        "x": 160,
+        "y": 90,
+        "width": 345,
+        "height": 465
+      },
+      "reveal": {
+        "direction": "top_to_bottom",
+        "startMs": 4800,
+        "durationMs": 4700,
+        "maskPaddingPx": 12,
+        "protectedRegions": []
+      },
+      "handPath": {
+        "start": [
+          332,
+          100
+        ],
+        "end": [
+          332,
+          545
+        ],
+        "easing": "easeInOut"
+      }
+    },
+    {
+      "id": "sprout",
+      "label": "Sprout",
+      "sequence": 3,
+      "narrativeRole": "Key change: the seed sprouts its first leaves",
+      "subtitle": "The seed quietly sprouted its first leaves.",
+      "type": "object",
+      "region": {
+        "x": 700,
+        "y": 500,
+        "width": 200,
+        "height": 276
+      },
+      "reveal": {
+        "direction": "bottom_to_top",
+        "startMs": 9800,
+        "durationMs": 4700,
+        "maskPaddingPx": 12,
+        "protectedRegions": []
+      },
+      "handPath": {
+        "start": [
+          795,
+          770
+        ],
+        "end": [
+          800,
+          510
+        ],
+        "easing": "easeInOut"
+      }
+    },
+    {
+      "id": "sun",
+      "label": "Sun",
+      "sequence": 4,
+      "narrativeRole": "Driver: sunshine makes it grow",
+      "subtitle": "The sun shone down, and the seedling grew taller every day.",
+      "type": "object",
+      "region": {
+        "x": 715,
+        "y": 55,
+        "width": 290,
+        "height": 290
+      },
+      "reveal": {
+        "direction": "top_to_bottom",
+        "startMs": 14800,
+        "durationMs": 5200,
+        "maskPaddingPx": 12,
+        "protectedRegions": []
+      },
+      "handPath": {
+        "start": [
+          860,
+          65
+        ],
+        "end": [
+          860,
+          335
+        ],
+        "easing": "easeInOut"
+      }
+    },
+    {
+      "id": "flower-tree",
+      "label": "Flowering tree",
+      "sequence": 5,
+      "narrativeRole": "Result: a small tree full of red flowers",
+      "subtitle": "At last, it became a small tree full of red flowers.",
+      "type": "object",
+      "region": {
+        "x": 1125,
+        "y": 160,
+        "width": 430,
+        "height": 616
+      },
+      "reveal": {
+        "direction": "bottom_to_top",
+        "startMs": 20300,
+        "durationMs": 5700,
+        "maskPaddingPx": 12,
+        "protectedRegions": []
+      },
+      "handPath": {
+        "start": [
+          1340,
+          770
+        ],
+        "end": [
+          1340,
+          170
+        ],
+        "easing": "easeInOut"
+      }
+    }
+  ]
+}

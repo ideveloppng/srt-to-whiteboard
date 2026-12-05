@@ -1,0 +1,19 @@
+1
+00:00:00,500 --> 00:00:04,500
+In spring, a tiny seed fell into the soil.
+
+2
+00:00:04,800 --> 00:00:09,500
+Gentle rain fell and soaked the earth.
+
+3
+00:00:09,800 --> 00:00:14,500
+The seed quietly sprouted its first leaves.
+
+4
+00:00:14,800 --> 00:00:20,000
+The sun shone down, and the seedling grew taller every day.
+
+5
+00:00:20,300 --> 00:00:26,000
+At last, it became a small tree full of red flowers.

@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Rendered videos are large; keep them out of the repo (the example GIF is committed)
+*.mp4
+*_raw.mp4
+
+# OS
+Thumbs.db
+.DS_Store
