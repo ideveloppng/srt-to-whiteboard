@@ -1,12 +1,22 @@
 # SRT to Whiteboard
 
-A [Claude Code](https://claude.com/claude-code) skill that turns SRT subtitles into a hand-drawn whiteboard animation. A hand draws each part of the picture with continuous pen strokes, in story order, timed to the narration, then exports an MP4.
+A [Claude Code](https://claude.com/claude-code) skill that turns a **YouTube video** or an **SRT subtitle file** into a hand-drawn whiteboard animation. A hand draws each part of the picture with continuous pen strokes, in story order, timed to the narration. From a YouTube link, the result is a finished MP4 with a new voice-over and burned-in subtitles.
 
 ![A hand draws a seed, rain, a sprout, the sun and a flowering tree, in step with five subtitle lines](examples/seed-to-tree/seed-to-tree-whiteboard.gif)
 
 *The included example: five subtitle lines, one scene, 26.5 s. [Line art](examples/seed-to-tree/seed-to-tree.png) · [region check image](examples/seed-to-tree/seed-to-tree-regions.png) · [subtitles](examples/seed-to-tree/seed-to-tree.srt) · [annotation](examples/seed-to-tree/seed-to-tree.annotation.json)*
 
 ## What it does
+
+**From a YouTube URL:**
+
+- Fetches the video's captions (or transcribes its audio with Whisper if it has none).
+- Writes an original narration script from the transcript, split into scenes, at the length you ask for (60-90 s by default).
+- Voices the script with natural Microsoft neural voices (online, free), or macOS voices offline.
+- Times every subtitle and every drawing step to the actual speech.
+- Assembles the final video with narration, burned-in subtitles, and a separate `.srt` file.
+
+**In both modes:**
 
 - Parses an `.srt` file and suggests scenes of 25-35 seconds.
 - Plans one illustration per scene, with one core idea each.
@@ -15,7 +25,7 @@ A [Claude Code](https://claude.com/claude-code) skill that turns SRT subtitles i
 - Hides each region until its subtitle starts, so nothing appears early, even where regions overlap.
 - Draws each region with a continuous pen stroke: dark lines first, then the original colors.
 - Includes a browser editor (no server needed) for dragging regions, reordering them and changing timing.
-- Renders each scene to MP4 and joins multi-scene videos.
+- Renders each scene to MP4 and joins scenes, with or without narration and subtitles.
 
 The skill stops after each step (plan → line art → regions → check image → render) and waits for your OK, so nothing expensive runs on an unapproved plan. Say "run straight through" to skip the stops.
 
@@ -29,23 +39,43 @@ git clone https://github.com/ideveloppng/srt-to-whiteboard.git ~/.claude/skills/
 
 Then start a new Claude Code session and ask, for example:
 
+> Make a 90-second whiteboard explainer of https://www.youtube.com/watch?v=...
+
 > Make a whiteboard animation from `talk.srt`
 
 or call it directly with `/srt-to-whiteboard`.
 
-On first use, the skill creates its own virtual environment in `.venv` and installs `opencv-python`, `numpy`, `av` and `Pillow`. [ffmpeg](https://ffmpeg.org/) is optional: with it, videos are smaller and scenes join without re-encoding.
+On first use, the skill creates its own virtual environment in `.venv` and installs `opencv-python`, `numpy`, `av`, `Pillow`, `youtube-transcript-api` and `edge-tts`. [ffmpeg](https://ffmpeg.org/) is optional: with it, scene videos are smaller.
+
+For YouTube videos without captions, run `python3 scripts/prepare_env.py --whisper` to add `yt-dlp` and `faster-whisper`. That needs Python 3.10+; on an older Python, create the environment with [uv](https://docs.astral.sh/uv/) first: `uv venv --python 3.12 .venv`.
 
 ## Requirements
 
-- Python 3.9+
+- Python 3.9+ (3.10+ for the Whisper fallback)
+- Internet access for YouTube captions and the default narration voices (with edge-tts, script text is sent to Microsoft's speech service; use `--engine say` on macOS to stay offline)
 - Chrome or Edge, for saving changes from the region editor (other browsers download the file instead)
 - Optional: ffmpeg
 - Optional: an image-generation tool for richer line art
 
 ## Running the scripts yourself
 
+From a YouTube URL:
+
 ```bash
 python3 scripts/prepare_env.py                       # prints ENV_PY=<path>
+PY=.venv/bin/python
+$PY scripts/fetch_youtube.py "https://www.youtube.com/watch?v=..." --out-dir work/source
+# ...write work/script.json from work/source/transcript.txt (Claude does this step)...
+$PY scripts/narrate.py work/script.json               # scene-01.wav + scene-01.srt, ...
+# ...draw work/scene-01-x.png and write its annotation (Claude does this step)...
+$PY scripts/sync_timing.py work/scene-01-x.annotation.json work/scene-01.srt --narration work/narration.json --scene-id scene-01
+$PY scripts/render_stream_whiteboard.py work/scene-01-x.png work/scene-01-x.annotation.json work/scene-01.mp4
+$PY scripts/assemble_video.py --scenes work/scene-01.mp4 --audio work/scene-01.wav --srt work/scene-01.srt --out work/final.mp4
+```
+
+The bundled example, step by step:
+
+```bash
 PY=.venv/bin/python
 E=examples/seed-to-tree
 
@@ -66,7 +96,11 @@ Useful render options:
 | `--total-ms 30000` | Override the scene length |
 | `--bare-tip` | No hand overlay |
 
-Join scenes with `scripts/merge_scenes.py --inputs a.mp4 b.mp4 --output final.mp4`.
+Narration options: `--voice en-US-AndrewNeural`, `--rate +10%`, `--engine say` (offline, macOS), `--list-voices en-US`.
+
+Assembly options: `--no-burn` keeps subtitles out of the picture (the `.srt` is still written); `--font` and `--font-scale` change their look.
+
+Join silent scenes with `scripts/merge_scenes.py --inputs a.mp4 b.mp4 --output final.mp4`.
 
 ## Annotation format
 
@@ -101,6 +135,10 @@ Each region draws only inside its rectangle, minus every later region's rectangl
 SKILL.md                         instructions Claude follows
 scripts/
   prepare_env.py                 create .venv and install packages
+  fetch_youtube.py               YouTube URL -> transcript (captions or Whisper)
+  narrate.py                     script.json -> voice track + subtitles per scene
+  sync_timing.py                 time regions to the narration's subtitles
+  assemble_video.py              join scenes + narration + burned-in subtitles
   parse_srt.py                   SRT -> cues + suggested scenes
   validate_annotation.py         check an annotation against its image
   render_annotation_preview.py   numbered region check image
@@ -110,7 +148,7 @@ scripts/
 assets/
   preview.html                   region editor (open in Chrome/Edge)
   drawing-hand.png               hand holding a plain marker
-examples/seed-to-tree/           complete worked example
+examples/seed-to-tree/           complete worked example (with script.json for narration)
 ```
 
 ## Credits
@@ -124,7 +162,12 @@ An English rewrite and extension of [geeklee/srt-whiteboard-animation](https://g
 - exact 1280×720 output for 16:9 images by default (was 1080×600);
 - a text-free marker on the hand image;
 - an option to skip the step-by-step approvals;
+- a YouTube-to-video workflow: transcript fetching, script writing, narration, subtitle timing and final assembly;
 - inline tags like `<i>` stripped from subtitle text.
+
+## Using other people's videos
+
+The skill writes a new script in its own words rather than copying the transcript, and keeps the source title, channel and link so you can credit it. You are responsible for having the right to adapt the videos you use.
 
 ## License
 

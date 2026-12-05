@@ -1,0 +1,19 @@
+{
+  "title": "From seed to tree",
+  "voice": "en-US-AvaNeural",
+  "rate": "+0%",
+  "scenes": [
+    {
+      "id": "scene-01",
+      "idea": "A seed grows into a flowering tree with rain and sun.",
+      "visual": "Ground with a buried seed, a rain cloud, a sprout, the sun, a small tree with red flowers; left to right, with space between.",
+      "lines": [
+        "In spring, a tiny seed fell into the soil.",
+        "Gentle rain fell and soaked the earth.",
+        "The seed quietly sprouted its first leaves.",
+        "The sun shone down, and the seedling grew taller every day.",
+        "At last, it became a small tree full of red flowers."
+      ]
+    }
+  ]
+}

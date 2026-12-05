@@ -9,11 +9,17 @@ What it does:
   4. Prints ENV_PY=<interpreter path> as the last line, for the caller to capture
 
 Usage:
-  python prepare_env.py          # create the venv + install packages, print ENV_PY
-  python prepare_env.py --check  # only check; exit non-zero if anything is missing
+  python prepare_env.py            # create the venv + install packages, print ENV_PY
+  python prepare_env.py --check    # only check; exit non-zero if anything is missing
+  python prepare_env.py --whisper  # also install yt-dlp + faster-whisper, for YouTube videos
+                                   # without captions (needs Python 3.10+)
+
+For --whisper on an older Python, create the venv with a newer one first, e.g. with uv:
+  uv venv --python 3.12 <skill>/.venv   (then run this script again)
 """
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 import venv
@@ -28,7 +34,15 @@ DEPS: dict[str, str] = {
     "cv2": "opencv-python",
     "numpy": "numpy",
     "av": "av",       # PyAV: H.264 encoding from pip alone, no system ffmpeg needed
-    "PIL": "Pillow",  # region check images and the line-art helper
+    "PIL": "Pillow",  # region check images, subtitles and the line-art helper
+    "youtube_transcript_api": "youtube-transcript-api",  # captions of YouTube videos
+    "edge_tts": "edge-tts",  # narration voices
+}
+
+# only with --whisper: transcribe YouTube videos that have no captions
+WHISPER_DEPS: dict[str, str] = {
+    "yt_dlp": "yt-dlp",
+    "faster_whisper": "faster-whisper",
 }
 
 
@@ -67,11 +81,13 @@ def install(py: Path, packages: list[str]) -> bool:
     if not packages:
         return True
     print(f"[..] installing: {', '.join(packages)}")
-    res = subprocess.run(
-        [str(py), "-m", "pip", "install", "--quiet", *packages],
-        capture_output=True,
-        text=True,
-    )
+    has_pip = subprocess.run([str(py), "-m", "pip", "--version"], capture_output=True).returncode == 0
+    uv = shutil.which("uv")
+    if not has_pip and uv:  # venvs made by `uv venv` have no pip
+        cmd = [uv, "pip", "install", "--quiet", "--python", str(py), *packages]
+    else:
+        cmd = [str(py), "-m", "pip", "install", "--quiet", *packages]
+    res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
         print(f"[err] install failed:\n{res.stderr}")
         return False
@@ -79,13 +95,30 @@ def install(py: Path, packages: list[str]) -> bool:
     return True
 
 
+def venv_python_version(py: Path) -> tuple[int, int]:
+    out = subprocess.run([str(py), "-c", "import sys; print(sys.version_info[0], sys.version_info[1])"],
+                         capture_output=True, text=True).stdout.split()
+    return (int(out[0]), int(out[1])) if len(out) == 2 else (0, 0)
+
+
 def main() -> None:
     check_only = "--check" in sys.argv
+    whisper = "--whisper" in sys.argv
 
     py = ensure_venv(check_only)
 
+    deps = dict(DEPS)
+    if whisper:
+        ver = venv_python_version(py)
+        if ver < (3, 10):
+            print(f"[err] --whisper needs Python 3.10+, but {VENV_ROOT} uses {ver[0]}.{ver[1]}.")
+            print(f"      Recreate it with a newer Python, e.g.:  rm -rf '{VENV_ROOT}' && uv venv --python 3.12 '{VENV_ROOT}'")
+            print("      then run this script again.")
+            sys.exit(1)
+        deps.update(WHISPER_DEPS)
+
     missing: list[str] = []
-    for import_name, pip_name in DEPS.items():
+    for import_name, pip_name in deps.items():
         if can_import(py, import_name):
             print(f"[ok] {pip_name}")
         else:
